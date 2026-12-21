@@ -32,3 +32,20 @@ if st.button("Yükle") and files:
         requests.post(photos_url, files={"files": photo}, timeout=30)
     st.success(f"{len(files)} fotoğraf yüklendi")
 
+st.subheader("Galeri")
+st.button("Yenile")
+
+photos = requests.get(photos_url, timeout=10).json()
+quality_names = {"good": "🟢 İyi", "medium": "🟠 Orta", "bad": "🔴 Kötü"}
+columns = st.columns(3)
+
+for number, photo in enumerate(photos):
+    with columns[number % 3]:
+        st.image("http://127.0.0.1:8000" + photo["thumbnail_url"])
+        if photo["status"] == "done":
+            st.write(quality_names[photo["quality_class"]], photo["quality_score"])
+        elif photo["status"] == "processing":
+            st.write("⏳ Analiz ediliyor")
+        else:
+            st.write("⚠️ Analiz edilemedi")
+
