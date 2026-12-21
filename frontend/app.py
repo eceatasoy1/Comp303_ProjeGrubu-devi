@@ -1,3 +1,4 @@
+import pandas as pd
 import requests
 import streamlit as st
 
@@ -49,3 +50,14 @@ for number, photo in enumerate(photos):
         else:
             st.write("⚠️ Analiz edilemedi")
 
+st.subheader("İstatistik")
+
+stats = requests.get(f"{API}/events/{event['id']}/stats", timeout=10).json()
+st.metric("Ortalama kalite", stats["avg_quality"])
+
+counts = stats["quality_distribution"]
+chart = pd.DataFrame({
+    "Kalite": ["İyi", "Orta", "Kötü"],
+    "Fotoğraf": [counts["good"], counts["medium"], counts["bad"]],
+})
+st.bar_chart(chart, x="Kalite", y="Fotoğraf")
