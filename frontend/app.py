@@ -16,7 +16,19 @@ if submitted and name:
     st.success("Etkinlik oluşturuldu")
 
 events = requests.get(f"{API}/events", timeout=10).json()
-names = [event["name"] for event in events]
 
-choice = st.selectbox("Etkinlik", names)
-st.write("Seçilen etkinlik:", choice)
+if not events:
+    st.info("Önce bir etkinlik oluştur.")
+    st.stop()
+
+event = st.selectbox("Etkinlik", events, format_func=lambda e: e["name"])
+photos_url = f"{API}/events/{event['id']}/photos"
+
+files = st.file_uploader("Fotoğraf seç", type=["jpg", "png"], accept_multiple_files=True)
+
+if st.button("Yükle") and files:
+    for file in files:
+        photo = (file.name, file.getvalue(), file.type)
+        requests.post(photos_url, files={"files": photo}, timeout=30)
+    st.success(f"{len(files)} fotoğraf yüklendi")
+
